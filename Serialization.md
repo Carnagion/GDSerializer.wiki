@@ -1,0 +1,153 @@
+# Serialization
+
+Serialization is the process of converting an object instance into storable data (in this case, XML).
+
+**GDSerializer**'s `ISerializer` interface defines the serialization method as follows:
+```cs
+XmlNode Serialize(object instance, XmlDocument? context);
+```
+where `instance` is the object to serialize, and `context` is an optional `XmlDocument` that can be provided in case the resulting XML of `Serialize()` needs to be added to the XML document (more on that later).
+
+The following example class will be used throughout this page:
+```cs
+public record IntVector2
+{
+    public IntVector2(int x, int y)
+    {
+        this.Y = x;
+        this.Y = y;
+    }
+    
+    public int X
+    {
+        get;
+    }
+    
+    public int Y
+    {
+        get;
+    }
+    
+    public override string ToString()
+    {
+        return $"({this.X}, {this.Y})";
+    }
+}
+```
+
+Consider this `IntVector2` instance:
+```cs
+IntVector2 vector = new(10, 20);
+```
+To serialize this, a type that implements `ISerializer` is needed. The default serializer class is `Serializer`.  
+But `Serializer` cannot serialize this instance just yet, due to an issue with how `IntVector2` is defined.
+
+- The `X` and `Y` properties in `IntVector2` have no `set` accessor; i.e. they are read-only.  
+  Although at first glance it might seem that a `set` accessor is not necessary for serialization (as the property's value only needs to be read, not written), serializing a read-only property makes no sense as it cannot be deserialized back into an object instance by `Serializer`.  
+  This can be fixed by simply allowing writes to the properties:
+  ```cs
+  public int X
+  {
+      get;
+      private set;
+  }
+  
+  public int Y
+  {
+      get;
+      private set;
+  }
+  ```
+  Note that the `set` accessors do not have to be `public`. They can have any access modifier; the important thing is that they are not read-only.
+
+Now that there are no problems with `IntVector2`, it can actually be serialized.  
+To do this, first a `Serializer` instance is needed, and then the `Serialize(object, XmlDocument?)` method needs to be invoked to obtain the result as follows:
+```cs
+Serializer serializer = new();
+XmlNode xml = serializer.Serialize(vector);
+Console.WriteLine(xml.OuterXml);
+
+// The output should be <IntVector2><X>10</X><Y>20</Y<</IntVector2>
+```
+Notice that the `XmlDocument?` parameter was not passed in this case. The use of this parameter is mostly if the result of `Serialize(object, XmlDocument?)` is going to be added to another XML node/document, in which case it's easier to just pass that document as the context so that the node can be added without cloning.  
+For example:
+```cs
+XmlDocument document = new();
+XmlNode xml = serializer.Serialize(vector, document);
+document.AppendChild(xml);
+```
+
+# Configuring serialization
+
+Sometimes, it may be necessary to ensure that certain fields or properties are always serialized, or never serialized. **GDSerializer** takes care of this using the `[Serialize]` attribute.
+
+Consider this XML:
+```xml
+<IntVector2>
+    <X>10</X>
+</IntVector2>
+```
+Technically, this is valid XML output after serializing an `IntVector2` instance. The y-value is not included, which might indicate that it had the default value (which is `0` for `int`).  
+However, it may be desirable to ensure that the y-value (and vice-versa, the x-value) is also always included in the XML, for future deserialization purposes, or so that it is much more clear to those reading it.
+
+To do this, the `[Serialize]` attribute needs to be applied as follows:
+```cs
+[Serialize]
+public int X
+{
+    get;
+    private set;
+}
+
+[Serialize]
+public int Y
+{
+    get;
+    private set;
+}
+```
+This ensures that `Serializer` always serializes those properties every time an `IntVector2` is being serialized.  
+Note that `Serializer` technically treats `[Serializer(true)]` and the absence of a `[Serializer]` annotation as the same. So any field or property that is not marked with the `[Serialize]` attribute at all will still always be serialized. However, this is purely an implementation detail, although it is unlikely to change.
+
+It is also possible to *prevent* the serialization of a field or property. Consider a `private` field that is used simply for caching purposes:
+```cs
+public record IntVector2
+{
+    private string? toString;
+    
+    // The rest of the code is the same
+    
+    public override string ToString()
+    {
+        return this.toString ??= $"({this.X}, {this.Y})";
+    }
+}
+```
+Here, the `toString` field is used purely to cache the return value of the `ToString()` method so that it does not have to be re-evaluated each time it is called (since `IntVector2` is immutable).  
+It does not need to be serialized as it holds data that can always be computed again, and more importantly, it should not be deserializable, as then the `ToString()` method would return the wrong value. So the following XML should be invalid:
+```xml
+<IntVector2>
+    <X>10</X>
+    <Y>0</Y>
+    <toString>hello</toString>
+</IntVector2>
+```
+
+To prevent this, the `[Serialize]` attribute can be used again as follows:
+```cs
+[Serialize(false)]
+private string? toString;
+```
+The `false` value passed to `[Serialize]` ensures that `Serializer` does not serialize the value of that field or property.
+
+# Summary
+
+- Types that implement `ISerializer` can be used for serialization
+  - `Serializer` is the default implementation
+  - Use the `Serialize(object, XmlDocument?)` method to serialize an object instance into XML
+    - The `XmlDocument?` parameter is optional, but may be used to add the resulting XML to the same document later on without cloning its contents
+- Serialization of a property requires it to have a `set` accessor
+  - This need not be `public`
+- Fields and properties that need to be serialized all the time should have the `[Serialize]` (i.e. `[Serialize(true)]`) attribute
+  - By default, `Serializer` treats the lack of a `[Serialize]` attribute as `[Serialize(true)]`; this is an implementation detail
+- Fields and properties that should never be serialized should have the `[Serialize(false)]` attribute
