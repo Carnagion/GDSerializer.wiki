@@ -81,3 +81,17 @@ Not to be confused with `enum`.
 In many cases, it may be desirable to expose a field or property as an `IEnumerable<T>` rather than a collection or a more concrete type. In this case, `CollectionSerializer` cannot help again - but `EnumerableSerializer` can.
 
 If a field or property is declared simply as an `IEnumerable<T>`, or `typeof(IEnumerable<T>)` is passed to the serializer as the optional type argument, it will automatically (de)serialize it as a `List<T>`. In other words, members declared simply as `IEnumerable<T>` will be treated as `List<T>`.
+
+# Summary
+
+- Certain types are special and cannot be (de)serialized through normal methods
+  - Specialized serializers are implemented to handle these types
+  - `Serializer` knows of the specialized serializers and will switch to using the appropriate one when it encounters such a type
+    - This ensures that `Serializer` can be used everywhere without worrying about special cases as they will automatically be handled
+- Collections are (de)serialized by `CollectionSerializer`
+  - Each item in the collection goes in an `item` node in the collection's XML node
+- Dictionaries are (de)serialized by `DictionarySerializer`
+  - Each key-value pair in the dictionary goes in an `item` node, which has a `key` node and a `value` node
+- Enumerables (not enums) are (de)serialized by `EnumerableSerializer`
+  - They are treated as lists
+  - Like collections, each item goes in an `item` node
