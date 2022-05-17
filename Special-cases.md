@@ -1,5 +1,3 @@
-# Special cases
-
 While `Serializer` is very general in nature and works for most types of objects, there are certain types that it just cannot (de)serialize due to their fundamental nature. Examples of such types are unmanaged types (`string`, `char`, `bool`, numeric types like `int`, `float`, etc), collections, arrays, and so on.
 
 **GDSerializer** handles the (de)serialization of these types by utilising more specialized implementations of `ISerializer`, designed to work for very specific types only.  
