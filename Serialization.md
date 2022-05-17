@@ -1,5 +1,3 @@
-# Serialization
-
 Serialization is the process of converting an object instance into storable data (in this case, XML).
 
 **GDSerializer**'s `ISerializer` interface defines the serialization method as follows:
