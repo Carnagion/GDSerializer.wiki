@@ -1,5 +1,3 @@
-# Deserialization
-
 Deserialization is the process of converting stored data (in this case, XML) into an object instance.
 
 **GDSerializer**'s `ISerializer` interface defines the deserialization method as follows:
