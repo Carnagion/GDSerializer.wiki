@@ -4,9 +4,9 @@ Serialization is the process of converting an object instance into storable data
 
 **GDSerializer**'s `ISerializer` interface defines the serialization method as follows:
 ```cs
-XmlNode Serialize(object instance, XmlDocument? context);
+XmlNode Serialize(object instance, Type? type);
 ```
-where `instance` is the object to serialize, and `context` is an optional `XmlDocument` that can be provided in case the resulting XML of `Serialize()` needs to be added to the XML document (more on that later).
+where `instance` is the object to serialize, and `type` is an optional Type that can be provided, in case the actual type of the object is different from the type it should be serialized as (more on that later).
 
 The following example class will be used throughout this page:
 ```cs
@@ -61,7 +61,7 @@ But `Serializer` cannot serialize this instance just yet, due to an issue with h
   Note that the `set` accessors do not have to be `public`. They can have any access modifier; the important thing is that they are not read-only.
 
 Now that there are no problems with `IntVector2`, it can actually be serialized.  
-To do this, first a `Serializer` instance is needed, and then the `Serialize(object, XmlDocument?)` method needs to be invoked to obtain the result as follows:
+To do this, first a `Serializer` instance is needed, and then the `Serialize(object, Type?)` method needs to be invoked to obtain the result as follows:
 ```cs
 Serializer serializer = new();
 XmlNode xml = serializer.Serialize(vector);
@@ -69,12 +69,11 @@ Console.WriteLine(xml.OuterXml);
 
 // The output should be <IntVector2><X>10</X><Y>20</Y<</IntVector2>
 ```
-Notice that the `XmlDocument?` parameter was not passed in this case. The use of this parameter is mostly if the result of `Serialize(object, XmlDocument?)` is going to be added to another XML node/document, in which case it's easier to just pass that document as the context so that the node can be added without cloning.  
-For example:
+Notice that the `Type?` parameter was not passed in this case. This is because the vector was being serialized as an `IntVector2`, which can be inferred by `Serializer`.  
+However, in some special cases, it may be necessary to serialize the object as a different type, such as serializing a `HashSet<T>` as an `IEnumerable<T>` instead, or serialzing a type as one of its base or inherited types.  
+In this case, the following code would have the same result:
 ```cs
-XmlDocument document = new();
-XmlNode xml = serializer.Serialize(vector, document);
-document.AppendChild(xml);
+XmlNode xml = serializer.Serialize(vector, typeof(IntVector2));
 ```
 
 # Configuring serialization
@@ -144,8 +143,8 @@ The `false` value passed to `[Serialize]` ensures that `Serializer` does not ser
 
 - Types that implement `ISerializer` can be used for serialization
   - `Serializer` is the default implementation
-  - Use the `Serialize(object, XmlDocument?)` method to serialize an object instance into XML
-    - The `XmlDocument?` parameter is optional, but may be used to add the resulting XML to the same document later on without cloning its contents
+  - Use the `Serialize(object, Type?)` method to serialize an object instance into XML
+    - The `Type?` parameter is optional, but may be used to serialize the object as a different type (such as a base type or inheriting type)
 - Serialization of a property requires it to have a `set` accessor
   - This need not be `public`
 - Fields and properties that need to be serialized all the time should have the `[Serialize]` (i.e. `[Serialize(true)]`) attribute
