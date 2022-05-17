@@ -6,7 +6,7 @@ Deserialization is the process of converting stored data (in this case, XML) int
 ```cs
 object Deserialize(XmlNode node, Type? type);
 ```
-where `node` is the XML to deserialize, and `type` is an optional `Type` that can be provided, in case the serialization cannot infer the `Type` to instantiate (more on that later).
+where `node` is the XML to deserialize, and `type` is an optional `Type` that can be provided, in case the serializer cannot infer the `Type` to instantiate (more on that later).
 
 The following example class will be used throughout this page:
 ```cs
