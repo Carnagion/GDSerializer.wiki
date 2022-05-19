@@ -36,14 +36,28 @@ and so on.
 
 Collections differ from most other types in the sense that they hold references to multiple other objects (usually of the same type). This means that `Serializer` cannot be used to (de)serialize them, as it will have no way of iterating over the collection, or treating child XML nodes as separate items belonging to the collection.
 
-The `CollectionSerializer` class handles (de)serialization of collections. More specifically, it can serialize and deserialize most types that implement `ICollection<T>`.
+The `CollectionSerializer` class therefore handles (de)serialization of collections. More specifically, it can serialize and deserialize most types that implement `ICollection<T>`.
 
-Collections will be serialized as an XML node with multiple child nodes named `item`. For example, a `List<string>` containing the strings `"hello"` and `"world"` will be serialized as follows:
+Collections will be serialized as an XML node with multiple child nodes named `item`. For example, a `List<string>` containing the strings `"hello"` and `"world"` would be serialized as follows:
 ```xml
 <Collection Type="System.Collections.Generic.List`1[System.String]">
     <item>hello</item>
     <item>world</item>
 </Collection>
+```
+
+# Arrays
+
+Arrays are a slightly more special kind of collection. Arrays do implement `ICollection<T>`, but it is not possible to call `Add(T)` on them as arrays have a fixed size. Moreover, arrays don't have a parameterless constructor (or any constructor for that matter) as they are special types.
+
+The `ArraySerializer` class therefore handles (de)serialization of arrays.
+
+Like collections, arrays will also be serialized as an XML node with multiple child nodes named `item`. For example, a `string[]` containing the strings `"hello"` and `"world"` would be serialized as follows:
+```xml
+<Array Type="System.String[]">
+    <item>hello</item>
+    <item>world</item>
+</Array>
 ```
 
 # Dictionaries
