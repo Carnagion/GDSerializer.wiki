@@ -158,6 +158,48 @@ private string? toString;
 ```
 The `false` value passed to `[Serialize]` ensures that `Serializer` does not assign the value of that field or property during deserialization. If an XML node is found for that field or property (such as in the above invalid XML), a `SerializationException` is thrown.
 
+# Invoking a method after deserialization
+
+There are some cases when some code needs to be run during object construction (such as setting the value of a field or property, running an action, checking for invalid values, etc).
+
+For example, assume that `IntVector2` only accepts positive x- and y-values. In regular cases, this would be done in a constructor:
+```cs
+public IntVector2(int x, int y)
+{
+    if (x < 0 || y < 0)
+    {
+        throw new Exception("X and Y values must be positive");
+    }
+    this.X = x;
+    this.Y = y;
+}
+```
+
+However, `Serializer` only sets these values *after* object construction takes place, meaning it would not be possible to run such code during construction.
+
+To get around this, the `[AfterDeserialization]` attribute can be used as follows:
+```cs
+public record IntVector2
+{
+    // rest of the code is the same
+
+    [AfterDeserialization]
+    private void ValidateInput()
+    {
+        if (this.X < 0 || this.Y < 0)
+        {
+            throw new Exception("X and Y values must be positive");
+        }
+    }
+}
+```
+
+Methods marked with this attribute will be called immediately after deserialization (but before the deserialization method ends and the object is returned). The method must take no parameters, but can return any value (though it will be discarded if not `void`).
+
+Additionally, the attribute can be used on both `static` and non-`static` methods. Instance methods will be called on the object that was just deserialized; `static` methods will be called without any data passed to them.
+
+Note that the methods do not have to be `public`. They can have any access modifier, as long as they take no parameters.
+
 # Summary
 
 - Types that implement `ISerializer` can be used for deserialization
@@ -170,3 +212,4 @@ The `false` value passed to `[Serialize]` ensures that `Serializer` does not ass
   - This need not be `public`
 - Fields and properties that need to be deserialized all the time should have the `[Serialize]` (i.e. `[Serialize(true)]`) attribute
 - Fields and properties that should never be deserialized should have the `[Serialize(false)]` attribute
+- Methods marked with the `[AfterDeserialization]` attribute will be called immediately after deserialization
