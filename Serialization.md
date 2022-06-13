@@ -137,6 +137,23 @@ private string? toString;
 ```
 The `false` value passed to `[Serialize]` ensures that `Serializer` does not serialize the value of that field or property.
 
+# Invoking a method after serialization
+
+It may be desirable to let an object know when it has been serialized, for whatever reason. This could be done in many ways, such as using events, but the `[AfterSerialization]` attribute provides a simple way to do so:
+```cs
+[AfterSerialization]
+private void OnSerialize()
+{
+    // some code here
+}
+```
+
+Methods marked with this attribute will be called immediately after serialization (but before the serialization method ends and the XML is returned). The method must take no parameters, but can return any value (though it will be discarded if not `void`).
+
+Additionally, the attribute can be used on both `static` and non-`static` methods. Instance methods will be called on the object that was just deserialized; `static` methods will be called without any data passed to them.
+
+Note that the methods do not have to be `public`. They can have any access modifier, as long as they take no parameters.
+
 # Summary
 
 - Types that implement `ISerializer` can be used for serialization
@@ -148,3 +165,4 @@ The `false` value passed to `[Serialize]` ensures that `Serializer` does not ser
 - Fields and properties that need to be serialized all the time should have the `[Serialize]` (i.e. `[Serialize(true)]`) attribute
   - By default, `Serializer` treats the lack of a `[Serialize]` attribute as `[Serialize(true)]`; this is an implementation detail
 - Fields and properties that should never be serialized should have the `[Serialize(false)]` attribute
+- Methods marked with the `[AfterSerialization]` attribute will be called immediately after serialization
