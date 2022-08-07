@@ -200,6 +200,60 @@ Additionally, the attribute can be used on both `static` and non-`static` method
 
 Note that the methods do not have to be `public`. They can have any access modifier, as long as they take no parameters.
 
+# Deserializing as a more specific type
+
+Sometimes, it may be necessary to deserialize an instance not as a base type or interface, but as a more specific type. Consider this type, which inherits `IntVector2`:
+```cs
+public record IntVector3 : IntVector2
+{
+    public IntVector3(int x, int y, int z) : base(x, y)
+    {
+        this.Z = z;
+    }
+
+    private IntVector3() : this(0, 0, 0)
+    {
+    }
+
+    public int Z
+    {
+        get;
+        private set;
+    }
+
+    public override string ToString()
+    {
+        return $"({this.X}, {this.Y}, {this.Z})";
+    }
+}
+```
+
+Technically, any `IntVector3` is also an `IntVector2`, and so will be accepted by anything that accepts an `IntVector2` - such as a collection of `IntVector2`. However, it may not always be possible for the XML node's name to be `IntVector3` - it could be something else, such as `<item>`.  
+In such cases, the `Type` attribute is used to inform `Serializer` of the exact type to deserialize the node as.
+
+For example, a `List<IntVector2>` containing two elements - one `IntVector2` with X = 10 and Y = 20, and one `IntVector3` with X = 1, Y = 2, and Z = 3 - can be expressed in XML as follows:
+```xml
+<Collection Type="System.Collections.Generic.List&lt;IntVector2&gt;">
+    <item>
+        <X>10</X>
+        <Y>20</Y>
+    </item>
+    <item Type="IntVector3">
+        <X>1</X>
+        <Y>2</Y>
+        <Z>3</Z>
+    </item>
+</Collection>
+```
+
+Deserializing a node containing the `Type` attribute is done normally, just like deserializing any other node - though note that passing a type parameter will override the `Type` attribute's value. For example, the second `<item>` node in the example above could be deserialized as follows:
+```cs
+IntVector2 vector = serializer.Deserialize(itemNode2); // itemNode2 is <item Type="IntVector3">...</item>
+Console.WriteLine(vector);
+
+// The output should be (1, 2, 3)
+```
+
 # Summary
 
 - Types that implement `ISerializer` can be used for deserialization
