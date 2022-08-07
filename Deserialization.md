@@ -200,7 +200,7 @@ Additionally, the attribute can be used on both `static` and non-`static` method
 
 Note that the methods do not have to be `public`. They can have any access modifier, as long as they take no parameters.
 
-# Deserializing as a more specific type
+# Deserializing as a more general or specific type
 
 Sometimes, an XML node may be serialized as a type that is not exactly known to the code that is deserializing it - for example, if the type comes from an external assembly, or if the type is a more derived type of a base type. In such cases, the XML node containing the serialized information will usually have a `Type` attribute indicating the exact type of the instance it has serialized. This attribute is used to find the type to deserialize the XML as, *unless* a type argument is provided to the `Serializer`.
 
@@ -225,6 +225,7 @@ public record IntVector3 : IntVector2
 
     public override string ToString()
     {
+        return $"({this.X}, {this.Y}, {this.Z})";
     }
 }
 ```
