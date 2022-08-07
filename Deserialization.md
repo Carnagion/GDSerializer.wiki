@@ -225,6 +225,7 @@ public record IntVector3 : IntVector2
 
     public override string ToString()
     {
+    }
 }
 ```
 
