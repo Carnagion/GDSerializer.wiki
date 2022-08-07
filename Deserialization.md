@@ -231,7 +231,7 @@ public record IntVector3 : IntVector2
 ```
 
 An instance of this type with X = 10, Y = 20, and Z = 30 would be serialized as follows:
-``xml
+```xml
 <IntVector3>
     <X>10</X>
     <Y>20</Y>
