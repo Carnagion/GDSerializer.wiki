@@ -269,3 +269,5 @@ Console.WriteLine(vector);
 - Fields and properties that need to be deserialized all the time should have the `[Serialize]` (i.e. `[Serialize(true)]`) attribute
 - Fields and properties that should never be deserialized should have the `[Serialize(false)]` attribute
 - Methods marked with the `[AfterDeserialization]` attribute will be called immediately after deserialization
+- The `Type` attribute on an XML node specifies the exact type to deserialize the node as
+  - This will be used unless a type argument is passed to the `Serializer`
