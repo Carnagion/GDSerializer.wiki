@@ -200,6 +200,60 @@ Additionally, the attribute can be used on both `static` and non-`static` method
 
 Note that the methods do not have to be `public`. They can have any access modifier, as long as they take no parameters.
 
+# Deserializing as a more specific type
+
+Sometimes, an XML node may be serialized as a type that is not exactly known to the code that is deserializing it - for example, if the type comes from an external assembly, or if the type is a more derived type of a base type. In such cases, the XML node containing the serialized information will usually have a `Type` attribute indicating the exact type of the instance it has serialized. This attribute is used to find the type to deserialize the XML as, *unless* a type argument is provided to the `Serializer`.
+
+Consider this type, which inherits `IntVector2`:
+```cs
+public record IntVector3 : IntVector2
+{
+    public IntVector3(int x, int y, int z) : base(x, y)
+    {
+        this.Z = z;
+    }
+
+    private IntVector3() : this(0, 0, 0)
+    {
+    }
+
+    public int Z
+    {
+        get;
+        private set;
+    }
+
+    public override string ToString()
+    {
+}
+```
+
+An instance of this type with X = 10, Y = 20, and Z = 30 would be serialized as follows:
+``xml
+<IntVector3>
+    <X>10</X>
+    <Y>20</Y>
+    <Z>30</Z>
+</IntVector3>
+```
+
+However, since every `IntVector3` is also a valid `IntVector2`, this could also be written as:
+```xml
+<IntVector2 Type="IntVector3">
+    <X>10</X>
+    <Y>20</Y>
+    <Z>30</Z>
+</IntVector2>
+```
+
+In this case, the above XML can be deserialized normally as follows:
+```cs
+IntVector2 vector = (IntVector2)serializer.Deserialize(xml); // xml is the XML node <IntVector2 Type="IntVector3">...</IntVector2>
+Console.WriteLine(vector);
+
+// The output should be (10, 20, 30)
+```
+
 # Summary
 
 - Types that implement `ISerializer` can be used for deserialization
