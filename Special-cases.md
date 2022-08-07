@@ -94,6 +94,34 @@ In many cases, it may be desirable to expose a field or property as an `IEnumera
 
 If a field or property is declared simply as an `IEnumerable<T>`, or `typeof(IEnumerable<T>)` is passed to the serializer as the optional type argument, it will automatically (de)serialize it as a `List<T>`. In other words, members declared simply as `IEnumerable<T>` will be treated as `List<T>`.
 
+# Enums
+
+Not to be confused with enumerables (`IEnumerable<T>`).
+
+Enums are special cases of integers with names associated with them. An `enum` is technically an unmanaged type, but is not handled by `SimpleSerializer`. Instead, the `EnumSerializer` class handles the (de)serialization of enums.
+
+An `enum` is serialized in XML as the string representation of its integer value. For example, the value `Day.Tuesday` in `enum Day { Monday, Tuesday, ..., Sunday }` would be serialized as follows:
+```xml
+<Day>Tuesday</Day>
+```
+
+# Nodes
+
+Most Godot nodes already fit the requirements to be (de)serialized by the default `ISerializer` implementation - `Serializer`. However, this does not allow their children to be (de)serialized, as there is no writeable property or field in a `Node` to set its children.
+
+Therefore, the `NodeSerializer` class handles the (de)serialization of nodes. Everything is done as if it was being (de)serialized by `Serializer` - except for a node's children, which are (de)serialized using the `<Children>` tag. For example, a `Sprite` node named "Player" with a `Tween` and an `Area2D` named "Hitbox" as its children would be serialized like so:
+```xml
+<Godot.Sprite>
+    <Name>Player</Name>
+    <Children>
+        <item Type="Godot.Tween"/>
+        <item Type="Godot.Area2D">
+            <Name>Hitbox</Name>
+        </item>
+    </Children>
+</Godot.Sprite>
+```
+
 # Summary
 
 - Certain types are special and cannot be (de)serialized through normal methods
@@ -107,3 +135,8 @@ If a field or property is declared simply as an `IEnumerable<T>`, or `typeof(IEn
 - Enumerables (not enums) are (de)serialized by `EnumerableSerializer`
   - They are treated as lists
   - Like collections, each item goes in an `item` node
+- Enums are (de)serialized by `EnumSerializer`
+  - The string representation of the corresponding `enum` integer value is used
+- Godot nodes are (de)serialized by `NodeSerializer`
+  - All properties and fields are handled normally (as default)
+  - The children of a node go in the `Children` tag, which is treated as a collection of nodes
