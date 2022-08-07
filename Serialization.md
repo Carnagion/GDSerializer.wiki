@@ -154,6 +154,52 @@ Additionally, the attribute can be used on both `static` and non-`static` method
 
 Note that the methods do not have to be `public`. They can have any access modifier, as long as they take no parameters.
 
+# Serializing as a more general type
+
+Sometimes, it may be necessary to serialize an instance not as its exact type, but as its base type or interface. Consider this type, which inherits `IntVector2`:
+```cs
+public record IntVector3 : IntVector2
+{
+    public IntVector3(int x, int y, int z) : base(x, y)
+    {
+        this.Z = z;
+    }
+
+    private IntVector3() : this(0, 0, 0)
+    {
+    }
+
+    public int Z
+    {
+        get;
+        private set;
+    }
+
+    public override string ToString()
+    {
+        return $"({this.X}, {this.Y}, {this.Z})";
+    }
+}
+```
+
+An instance of this type with X = 10, Y = 20, and Z = 30 would be serialized as follows:
+```xml
+<IntVector3>
+    <X>10</X>
+    <Y>20</Y>
+    <Z>30</Z>
+</IntVector3>
+```
+
+If necessary, an `IntVector3` instance could be serialized as a more general `IntVector2` instance - thus losing some information (in this case, the Z value) in the process:
+```cs
+IntVector3 vector3 = new(10, 20, 30);
+XmlNode node = serializer.Serialize(vector3, typeof(IntVector2));
+Console.WriteLine(node.OuterXml);
+
+// The output should be <IntVector2><X>10</X><Y>20</Y></IntVector2>
+```
+
 # Summary
 
 - Types that implement `ISerializer` can be used for serialization
@@ -166,3 +212,5 @@ Note that the methods do not have to be `public`. They can have any access modif
   - By default, `Serializer` treats the lack of a `[Serialize]` attribute as `[Serialize(true)]`; this is an implementation detail
 - Fields and properties that should never be serialized should have the `[Serialize(false)]` attribute
 - Methods marked with the `[AfterSerialization]` attribute will be called immediately after serialization
+- By passing a type argument to `Serializer`, an object instance can be serialized as a more general type such as a base type or interface
+  - This can result in a loss of some information
