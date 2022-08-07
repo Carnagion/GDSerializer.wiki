@@ -24,11 +24,11 @@ The `SimpleSerializer` class handles (de)serialization of most unmanaged types. 
 All of these are simply serialized as a single text node inside an element node, and deserialized by using the relevant `Parse()` method.  
 For instance, the string `"hello world"` would be serialized as:
 ```xml
-<System.String>hello world</System.String>
+<string>hello world</string>
 ```
 The number `99` (`int`) would be serialized as:
 ```xml
-<System.Int32>99</System.Int32>
+<int>99</int>
 ```
 and so on.
 
@@ -40,7 +40,7 @@ The `CollectionSerializer` class therefore handles (de)serialization of collecti
 
 Collections will be serialized as an XML node with multiple child nodes named `item`. For example, a `List<string>` containing the strings `"hello"` and `"world"` would be serialized as follows:
 ```xml
-<Collection Type="System.Collections.Generic.List`1[System.String]">
+<Collection Type="System.Collections.Generic.List&lt;string&gt;">
     <item>hello</item>
     <item>world</item>
 </Collection>
@@ -54,7 +54,7 @@ The `ArraySerializer` class therefore handles (de)serialization of arrays.
 
 Like collections, arrays will also be serialized as an XML node with multiple child nodes named `item`. For example, a `string[]` containing the strings `"hello"` and `"world"` would be serialized as follows:
 ```xml
-<Array Type="System.String[]">
+<Array Type="string[]">
     <item>hello</item>
     <item>world</item>
 </Array>
@@ -68,7 +68,7 @@ The `DictionarySerializer` class therefore handles (de)serialization of most typ
 
 Like collections, dictionaries will also be serialized as an XML node with multiple child nodes named `item`. However, each `item` node will have a child `key` node and a child `value` node, which will hold the key and value of the key-value pair. For example, a `Dictionary<int, string>` containing the pairs `(1, "one")`, `(2, "two")`, and `(3, "three")` would be serialized as follows:
 ```xml
-<Dictionary Type="System.Collections.Generic.Dictionary`2[System.Int32,System.String]">
+<Dictionary Type="System.Collections.Generic.Dictionary&lt;int,string&gt;">
     <item>
         <key>1</key>
         <value>one</value>
